@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Fakemoney - Fake Money Prank App</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: #ffffff;
+      color: #111;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    header {
+      background: #0a84ff;
+      color: white;
+      padding: 14px 16px;
+      font-size: 20px;
+      font-weight: 600;
+      text-align: center;
+      position: relative;
+    }
+    .balance-section {
+      padding: 24px 16px;
+      text-align: center;
+      background: linear-gradient(135deg, #f0f4ff, #e6f0ff);
+    }
+    .balance-label {
+      font-size: 15px;
+      color: #555;
+      margin-bottom: 8px;
+    }
+    .balance-amount {
+      font-size: 42px;
+      font-weight: 700;
+      color: #000;
+    }
+    .balance-bank {
+      font-size: 15px;
+      color: #666;
+      margin-top: 6px;
+      font-weight: 500;
+    }
+    main {
+      flex: 1;
+      overflow-y: auto;
+      padding-bottom: 80px;
+    }
+    .profile-section {
+      padding: 20px 16px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: #fff;
+      border-bottom: 1px solid #eee;
+    }
+    .avatar {
+      width: 64px;
+      height: 64px;
+      background: #0a84ff;
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: bold;
+    }
+    .profile-info {
+      flex: 1;
+    }
+    .profile-name {
+      font-size: 20px;
+      font-weight: 600;
+    }
+    .profile-edit-btn {
+      background: none;
+      border: none;
+      color: #0a84ff;
+      font-size: 14px;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+    .scanner-page, .pin-page {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      padding: 20px;
+      background: #000;
+      color: white;
+    }
+    .scanner-container {
+      width: 260px;
+      height: 260px;
+      border: 4px solid #0a84ff;
+      border-radius: 16px;
+      position: relative;
+      overflow: hidden;
+      margin: 30px 0;
+    }
+    .scanner-line {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: #0a84ff;
+      box-shadow: 0 0 12px #0a84ff;
+      animation: scan 2.2s infinite linear;
+    }
+    @keyframes scan {
+      0% { top: 0; }
+      50% { top: calc(100% - 4px); }
+      100% { top: 0; }
+    }
+    .scanner-text {
+      margin-top: 20px;
+      font-size: 18px;
+      text-align: center;
+    }
+    .fake-success {
+      background: #000;
+      color: #0f0;
+      font-family: monospace;
+      padding: 30px;
+      border-radius: 12px;
+      text-align: center;
+      width: 90%;
+      max-width: 360px;
+    }
+    .pin-container {
+      background: #111;
+      padding: 40px 24px;
+      border-radius: 16px;
+      width: 90%;
+      max-width: 360px;
+      text-align: center;
+    }
+    .pin-title {
+      font-size: 22px;
+      margin-bottom: 24px;
+    }
+    .pin-input {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .pin-box {
+      width: 50px;
+      height: 60px;
+      background: #222;
+      border: 2px solid #444;
+      border-radius: 12px;
+      font-size: 32px;
+      color: white;
+      text-align: center;
+      line-height: 56px;
+      font-family: monospace;
+    }
+    .pin-box.filled {
+      background: #0a84ff;
+      border-color: #0a84ff;
+    }
+    .pin-keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      max-width: 280px;
+      margin: 0 auto;
+    }
+    .key {
+      width: 70px;
+      height: 70px;
+      background: #222;
+      color: white;
+      border-radius: 50%;
+      font-size: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+    }
+    .key:active {
+      background: #333;
+    }
+    .key.back {
+      font-size: 24px;
+    }
+    .disclaimer {
+      position: fixed;
+      bottom: 90px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      color: #d00;
+      font-weight: bold;
+      font-size: 13px;
+      padding: 0 20px;
+      background: rgba(255,255,255,0.9);
+      padding: 8px 0;
+    }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 70px;
+      background: #fff;
+      border-top: 1px solid #ddd;
+      display: flex;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.08);
+    }
+    .nav-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: #666;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+    .nav-item.active {
+      color: #0a84ff;
+    }
+    .nav-item span {
+      font-size: 22px;
+      margin-bottom: 3px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>Fakemoney</header>
+
+  <div class="balance-section" id="home">
+    <div class="balance-label">Manorangan Bank Balance</div>
+    <div class="balance-amount" id="balance">₹ 200,000,000</div>
+    <div class="balance-bank">Fakemoney © Prank App</div>
+  </div>
+
+  <!-- Profile / Scanner Page -->
+  <div class="profile-section" id="profilePage" style="display:none;">
+    <div class="avatar" id="avatar">F</div>
+    <div class="profile-info">
+      <div class="profile-name" id="userName">You</div>
+      <button class="profile-edit-btn" onclick="editName()">Edit Name</button>
+    </div>
+  </div>
+
+  <!-- Big Scanner -->
+  <div class="scanner-page" id="scannerPage">
+    <h2 style="color:#0a84ff; margin-bottom:16px;">Scan QR to Pay</h2>
+    <div class="scanner-container">
+      <div class="scanner-line"></div>
+    </div>
+    <div class="scanner-text">Point camera at friend's Fakemoney QR code</div>
+    <button onclick="fakeScanSuccess()" style="margin-top:40px; padding:12px 32px; background:#0a84ff; color:white; border:none; border-radius:12px; font-size:17px; cursor:pointer;">
+      Fake Scan (for prank demo)
+    </button>
+  </div>
+
+  <!-- PIN Setup / Entry -->
+  <div class="pin-page" id="pinPage">
+    <div class="pin-container">
+      <div class="pin-title" id="pinTitle">Set 4-Digit PIN</div>
+      <div class="pin-input">
+        <div class="pin-box" id="pin1"></div>
+        <div class="pin-box" id="pin2"></div>
+        <div class="pin-box" id="pin3"></div>
+        <div class="pin-box" id="pin4"></div>
+      </div>
+      <div class="pin-keypad">
+        <div class="key" onclick="addPin(1)">1</div>
+        <div class="key" onclick="addPin(2)">2</div>
+        <div class="key" onclick="addPin(3)">3</div>
+        <div class="key" onclick="addPin(4)">4</div>
+        <div class="key" onclick="addPin(5)">5</div>
+        <div class="key" onclick="addPin(6)">6</div>
+        <div class="key" onclick="addPin(7)">7</div>
+        <div class="key" onclick="addPin(8)">8</div>
+        <div class="key" onclick="addPin(9)">9</div>
+        <div class="key"></div>
+        <div class="key" onclick="addPin(0)">0</div>
+        <div class="key back" onclick="backspacePin()">⌫</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="disclaimer">
+    This app doesn't contain any real money — 100% prank / fake!
+  </div>
+
+  <nav class="bottom-nav">
+    <div class="nav-item active" onclick="showPage('home')">
+      <span>₹</span>Home
+    </div>
+    <div class="nav-item" onclick="showScanner()">
+      <span>◉</span>Scan
+    </div>
+    <div class="nav-item" onclick="showProfile()">
+      <span>👤</span>Profile
+    </div>
+  </nav>
+
+  <script>
+    let balance = 200000000;
+    let userName = "You";
+    let pin = localStorage.getItem("fakePin") || null;
+    let currentPin = "";
+    let isSettingPin = !pin;
+
+    const balanceEl = document.getElementById("balance");
+    const userNameEl = document.getElementById("userName");
+    const avatarEl  = document.getElementById("avatar");
+
+    function updateUI() {
+      balanceEl.textContent = "₹ " + balance.toLocaleString("en-IN");
+      userNameEl.textContent = userName;
+      avatarEl.textContent = userName.charAt(0).toUpperCase();
+    }
+
+    function showPage(page) {
+      document.getElementById("home").style.display = page === "home" ? "block" : "none";
+      document.getElementById("profilePage").style.display = page === "profile" ? "flex" : "none";
+      document.getElementById("scannerPage").style.display = "none";
+      document.getElementById("pinPage").style.display = "none";
+      
+      document.querySelectorAll(".nav-item").forEach(el => el.classList.remove("active"));
+      if (page === "home") document.querySelectorAll(".nav-item")[0].classList.add("active");
+      if (page === "profile") document.querySelectorAll(".nav-item")[2].classList.add("active");
+    }
+
+    function showScanner() {
+      if (!pin) {
+        isSettingPin = true;
+        document.getElementById("pinTitle").textContent = "Set 4-Digit PIN (once only)";
+        document.getElementById("pinPage").style.display = "flex";
+      } else {
+        document.getElementById("scannerPage").style.display = "flex";
+      }
+      showPage("");
+    }
+
+    function showProfile() {
+      showPage("profile");
+    }
+
+    function editName() {
+      const newName = prompt("Enter your display name:", userName);
+      if (newName && newName.trim()) {
+        userName = newName.trim();
+        localStorage.setItem("fakeName", userName);
+        updateUI();
+      }
+    }
+
+    function addPin(digit) {
+      if (currentPin.length < 4) {
+        currentPin += digit;
+        updatePinBoxes();
+        
+        if (currentPin.length === 4) {
+          setTimeout(() => {
+            if (isSettingPin) {
+              pin = currentPin;
+              localStorage.setItem("fakePin", pin);
+              alert("PIN set successfully! (fake of course)");
+              isSettingPin = false;
+              document.getElementById("pinPage").style.display = "none";
+              document.getElementById("scannerPage").style.display = "flex";
+            } else {
+              if (currentPin === pin) {
+                fakeScanSuccess();
+              } else {
+                alert("Wrong PIN! Try again.");
+              }
+            }
+            currentPin = "";
+            updatePinBoxes();
+          }, 300);
+        }
+      }
+    }
+
+    function backspacePin() {
+      currentPin = currentPin.slice(0, -1);
+      updatePinBoxes();
+    }
+
+    function updatePinBoxes() {
+      for (let i = 1; i <= 4; i++) {
+        const box = document.getElementById("pin" + i);
+        box.textContent = currentPin[i-1] ? "●" : "";
+        box.classList.toggle("filled", i <= currentPin.length);
+      }
+    }
+
+    function fakeScanSuccess() {
+      document.getElementById("scannerPage").style.display = "none";
+      document.getElementById("pinPage").style.display = "none";
+      
+      const amount = Math.floor(Math.random() * 900 + 100);
+      const success = Math.random() > 0.15; // 85% success rate for fun
+
+      let msg = success 
+        ? `Payment of ₹\( {amount} successful!\n\n(Fake transaction)\nRemaining balance: ₹ \){(balance - amount).toLocaleString("en-IN")}`
+        : `Payment failed! Try again later... (prank)`;
+
+      alert(msg);
+
+      if (success) {
+        balance -= amount;
+        updateUI();
+      }
+
+      showPage("home");
+    }
+
+    // Load saved data
+    if (localStorage.getItem("fakeName")) {
+      userName = localStorage.getItem("fakeName");
+    }
+    updateUI();
+
+    // Start on home
+    showPage("home");
+  </script>
+</body>
+  </html>
